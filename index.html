@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة التسعير الاحترافية</title>
+<style>
+body { font-family: Arial, sans-serif; background: #eef2f5; padding: 16px; text-align: center; }
+.box { background: #fff; padding: 20px; border-radius: 14px; max-width: 390px; margin: auto; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+h2 { color: #1f2937; margin: 0 0 14px; font-size: 22px; }
+label { display: block; text-align: right; font-size: 13px; color: #374151; margin-top: 8px; font-weight: bold; }
+input, select { width: 100%; box-sizing: border-box; padding: 10px; margin: 4px 0 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+.row { display: flex; gap: 8px; }
+.row > div { flex: 1; }
+.btns { display: flex; gap: 8px; margin-top: 12px; }
+button { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; color: #fff; font-weight: bold; }
+.calc-btn { background: #16a34a; }
+.copy-btn { background: #2563eb; }
+.clear-btn { background: #64748b; }
+.result { margin-top: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: right; font-size: 15px; line-height: 1.8; color: #14532d; }
+.status { margin-top: 8px; font-size: 13px; color: #0f766e; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="box">
+<h2>حاسبة التسعير</h2>
+
+<label for="service">نوع الخدمة / العمل</label>
+<select id="service">
+<option value="صباغة / دهان">صباغة / دهان</option>
+<option value="إصلاح هواتف">إصلاح هواتف</option>
+<option value="نجارة / بناء">نجارة / بناء</option>
+<option value="أشغال عامة">أشغال عامة</option>
+</select>
+
+<div class="row">
+<div>
+<label for="qty">الكمية / المتر</label>
+<input type="number" id="qty" value="1" min="1">
+</div>
+<div>
+<label for="profit">نسبة الفايدة %</label>
+<input type="number" id="profit" placeholder="20">
+</div>
+</div>
+
+<div class="row">
+<div>
+<label for="material">سعر السلعة (دج)</label>
+<input type="number" id="material" placeholder="5000">
+</div>
+<div>
+<label for="labor">حق الخدمة (دج)</label>
+<input type="number" id="labor" placeholder="3000">
+</div>
+</div>
+
+<label for="delivery">نقل / توصيل (دج)</label>
+<input type="number" id="delivery" placeholder="0">
+
+<div class="btns">
+<button class="calc-btn" onclick="calculate()">احسب</button>
+<button class="copy-btn" onclick="copyQuote()">نسخ للزبون</button>
+<button class="clear-btn" onclick="clearFields()">مسح</button>
+</div>
+
+<div class="result" id="result">أدخل الأرقام ثم اضغط "احسب".</div>
+<div class="status" id="status"></div>
+</div>
+
+<script>
+let lastQuote = "";
+
+function calculate() {
+const service = document.getElementById('service').value;
+const qty = Math.max(1, Number(document.getElementById('qty').value) || 1);
+const material = Number(document.getElementById('material').value) || 0;
+const labor = Number(document.getElementById('labor').value) || 0;
+const delivery = Number(document.getElementById('delivery').value) || 0;
+const profitPct = Number(document.getElementById('profit').value) || 0;
+
+const baseCost = (material + labor) * qty + delivery;
+const profitVal = Math.round(baseCost * profitPct / 100);
+const total = Math.round(baseCost + profitVal);
+const perUnit = Math.round(total / qty);
+
+lastQuote =
+`عرض سعر (${service})\n` +
+`الكمية: ${qty}\n` +
+`سعر الوحدة التقريبي: ${perUnit} دج\n` +
+`الربح التقديري: ${profitVal} دج\n` +
+`السعر النهائي: ${total} دج`;
+
+document.getElementById('result').innerHTML =
+`<strong>التكلفة الأساسية:</strong> ${Math.round(baseCost)} دج<br>` +
+`<strong>الربح التقديري:</strong> ${profitVal} دج<br>` +
+`<strong>سعر الوحدة التقريبي:</strong> ${perUnit} دج<br>` +
+`<strong>السعر النهائي:</strong> ${total} دج`;
+
+try {
+localStorage.setItem('pricing_calc_last', JSON.stringify({
+service, qty, material, labor, delivery, profitPct, lastQuote
+}));
+} catch (e) {}
+
+document.getElementById('status').innerText = "تم الحساب وحفظ آخر عملية.";
+}
+
+function copyQuote() {
+if (!lastQuote) calculate();
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(lastQuote).then(() => {
+document.getElementById('status').innerText = "تم نسخ العرض، الصقه في واتساب.";
+}).catch(() => fallbackCopy());
+} else {
+fallbackCopy();
+}
+}
+
+function fallbackCopy() {
+const ta = document.createElement('textarea');
+ta.value = lastQuote;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+document.body.removeChild(ta);
+document.getElementById('status').innerText = "تم نسخ العرض، الصقه في واتساب.";
+}
+
+function clearFields() {
+document.getElementById('qty').value = "1";
+document.getElementById('material').value = "";
+document.getElementById('labor').value = "";
+document.getElementById('delivery').value = "";
+document.getElementById('profit').value = "";
+lastQuote = "";
+document.getElementById('result').innerHTML = 'أدخل الأرقام ثم اضغط "احسب".';
+document.getElementById('status').innerText = "";
+}
+
+(function loadSaved() {
+try {
+const saved = JSON.parse(localStorage.getItem('pricing_calc_last') || 'null');
+if (!saved) return;
+document.getElementById('service').value = saved.service || 'صباغة / دهان';
+document.getElementById('qty').value = saved.qty || 1;
+document.getElementById('material').value = saved.material || '';
+document.getElementById('labor').value = saved.labor || '';
+document.getElementById('delivery').value = saved.delivery || '';
+document.getElementById('profit').value = saved.profitPct || '';
+if (saved.lastQuote) calculate();
+} catch (e) {}
+})();
+</script>
+</body>
+</html>
