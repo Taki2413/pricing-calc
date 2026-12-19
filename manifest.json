@@ -1,0 +1,13 @@
+{
+  "name": "حاسبة الأسعار",
+  "short_name": "تسعير",
+  "description": "تسعير المنتجات وحساب الربح مع نسخ عرض السعر للزبون",
+  "start_url": "/pricing-calc/",
+  "scope": "/pricing-calc/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669"
+}
