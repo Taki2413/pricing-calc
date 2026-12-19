@@ -1,13 +1,1 @@
-{
-  "name": "حاسبة الأسعار",
-  "short_name": "تسعير",
-  "description": "تسعير المنتجات وحساب الربح مع نسخ عرض السعر للزبون",
-  "start_url": "/pricing-calc/",
-  "scope": "/pricing-calc/",
-  "display": "standalone",
-  "orientation": "any",
-  "dir": "rtl",
-  "lang": "ar",
-  "background_color": "#f8fafc",
-  "theme_color": "#059669"
-}
+{"name":"حاسبة التسعير","short_name":"حاسبة التسعير","description":"تطبيق حاسبة التسعير لحساب التكلفة والربح والسعر النهائي.","start_url":"./","scope":"./","display":"standalone","lang":"ar","dir":"rtl","background_color":"#ffffff","theme_color":"#16a34a"}
