@@ -1,0 +1,12 @@
+{
+  "background_color": "#f8fafc",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Pricing calc",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "تسعير",
+  "start_url": "/",
+  "theme_color": "#059669",
+  "description": "حاسبة تكاليف التسعير والربح مع نسخ عرض السعر للزبون"
+}
